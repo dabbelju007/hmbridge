@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import logging
 from hmbridge.config import BridgeConfig
 from hmbridge.mqtt.client import MQTTService
