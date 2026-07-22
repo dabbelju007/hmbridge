@@ -1,0 +1,46 @@
+name: Feature request
+description: Propose a new device type, transport or core capability
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: Which concrete problem should HMBridge solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the desired behavior and configuration.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Homematic XML-RPC
+        - MQTT
+        - Device or plugin
+        - Web interface
+        - RaspberryMatic add-on
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Protocol documentation or examples
+      description: Add links, MQTT topics, payload examples or device documentation.

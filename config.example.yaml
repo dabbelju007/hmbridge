@@ -1,0 +1,20 @@
+app:
+  name: HMBridge
+  log_level: INFO
+  log_file: ./hmbridge.log
+
+mqtt:
+  host: 192.168.1.10
+  port: 1883
+  username: hmbridge
+  password: "${HMBRIDGE_MQTT_PASSWORD:-}"
+  client_id: hmbridge-dev
+  keepalive: 60
+  reconnect_min_seconds: 1
+  reconnect_max_seconds: 30
+
+subscriptions:
+  - topic: hmbridge/test/#
+    qos: 0
+
+plugins: []
