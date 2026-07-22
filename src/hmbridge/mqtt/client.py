@@ -36,7 +36,9 @@ class MQTTService:
                     username=self.config.username, password=self.config.password,
                     identifier=self.config.client_id, keepalive=self.config.keepalive,
                 ) as client:
-                    self.client=client; self.connected=True; delay=self.config.reconnect_min_seconds
+                    self.client = client
+                    self.connected = True
+                    delay = self.config.reconnect_min_seconds
                     log.info("Connected to MQTT broker %s:%s", self.config.host, self.config.port)
                     for topic,qos in self.subscriptions:
                         await client.subscribe(topic, qos=qos)
@@ -53,7 +55,8 @@ class MQTTService:
             except asyncio.CancelledError:
                 raise
             except aiomqtt.MqttError as exc:
-                self.connected=False; self.client=None
+                self.connected = False
+                self.client = None
                 log.warning("MQTT error: %s; retry in %.1fs", exc, delay)
                 await asyncio.sleep(delay)
                 delay=min(delay*2, self.config.reconnect_max_seconds)
