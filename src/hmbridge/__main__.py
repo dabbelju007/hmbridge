@@ -37,7 +37,13 @@ async def async_main() -> int:
 def main() -> None:
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-    raise SystemExit(asyncio.run(async_main()))
+
+    try:
+        exit_code = asyncio.run(async_main())
+    except KeyboardInterrupt:
+        exit_code = 130
+
+    raise SystemExit(exit_code)
 
 
 if __name__ == "__main__":
