@@ -1,0 +1,85 @@
+#!/bin/sh
+
+ADDON_DIR="/usr/local/addons/hmbridge"
+PID_FILE="/var/run/hmbridge.pid"
+LOG_FILE="/var/log/hmbridge.log"
+
+start_service() {
+    if [ -f "$PID_FILE" ]; then
+        PID="$(cat "$PID_FILE")"
+
+        if kill -0 "$PID" 2>/dev/null; then
+            echo "HMBridge is already running"
+            return 0
+        fi
+
+        rm -f "$PID_FILE"
+    fi
+
+    echo "$(date '+%Y-%m-%d %H:%M:%S') Starting HMBridge" >> "$LOG_FILE"
+
+    "$ADDON_DIR/hmbridge-smoke.sh" >> "$LOG_FILE" 2>&1 &
+    echo "$!" > "$PID_FILE"
+}
+
+stop_service() {
+    if [ ! -f "$PID_FILE" ]; then
+        echo "HMBridge is not running"
+        return 0
+    fi
+
+    PID="$(cat "$PID_FILE")"
+
+    if kill -0 "$PID" 2>/dev/null; then
+        kill "$PID"
+
+        COUNT=0
+        while kill -0 "$PID" 2>/dev/null && [ "$COUNT" -lt 10 ]; do
+            sleep 1
+            COUNT=$((COUNT + 1))
+        done
+
+        if kill -0 "$PID" 2>/dev/null; then
+            kill -9 "$PID"
+        fi
+    fi
+
+    rm -f "$PID_FILE"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') HMBridge stopped" >> "$LOG_FILE"
+}
+
+status_service() {
+    if [ -f "$PID_FILE" ]; then
+        PID="$(cat "$PID_FILE")"
+
+        if kill -0 "$PID" 2>/dev/null; then
+            echo "HMBridge is running with PID $PID"
+            return 0
+        fi
+    fi
+
+    echo "HMBridge is not running"
+    return 1
+}
+
+case "$1" in
+    start)
+        start_service
+        ;;
+    stop)
+        stop_service
+        ;;
+    restart)
+        stop_service
+        start_service
+        ;;
+    status)
+        status_service
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart|status}"
+        exit 1
+        ;;
+esac
+
+exit 0
