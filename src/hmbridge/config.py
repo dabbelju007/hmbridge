@@ -8,10 +8,13 @@ from typing import Any
 
 import yaml
 
+
 class ConfigError(ValueError):
     pass
 
+
 _ENV = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-(.*?))?\}")
+
 
 def _expand(value: Any) -> Any:
     if isinstance(value, dict):
@@ -20,6 +23,7 @@ def _expand(value: Any) -> Any:
         return [_expand(v) for v in value]
     if not isinstance(value, str):
         return value
+
     def repl(m: re.Match[str]) -> str:
         name, default = m.group(1), m.group(2)
         if name in os.environ:
@@ -27,13 +31,16 @@ def _expand(value: Any) -> Any:
         if default is not None:
             return default
         raise ConfigError(f"Missing environment variable: {name}")
+
     return _ENV.sub(repl, value)
+
 
 @dataclass(frozen=True, slots=True)
 class AppConfig:
     name: str = "HMBridge"
     log_level: str = "INFO"
     log_file: Path | None = None
+
 
 @dataclass(frozen=True, slots=True)
 class MQTTConfig:
@@ -46,10 +53,12 @@ class MQTTConfig:
     reconnect_min_seconds: float = 1.0
     reconnect_max_seconds: float = 30.0
 
+
 @dataclass(frozen=True, slots=True)
 class SubscriptionConfig:
     topic: str
     qos: int = 0
+
 
 @dataclass(frozen=True, slots=True)
 class BridgeConfig:
@@ -57,6 +66,7 @@ class BridgeConfig:
     mqtt: MQTTConfig
     subscriptions: tuple[SubscriptionConfig, ...]
     plugins: tuple[dict[str, Any], ...]
+
 
 def load_config(path: Path) -> BridgeConfig:
     if not path.exists():
@@ -84,7 +94,8 @@ def load_config(path: Path) -> BridgeConfig:
         log_file=Path(app_raw["log_file"]) if app_raw.get("log_file") else None,
     )
     mqtt = MQTTConfig(
-        host=host, port=port,
+        host=host,
+        port=port,
         username=str(mqtt_raw["username"]) if mqtt_raw.get("username") else None,
         password=str(mqtt_raw["password"]) if mqtt_raw.get("password") else None,
         client_id=str(mqtt_raw.get("client_id", "hmbridge")),
@@ -92,15 +103,15 @@ def load_config(path: Path) -> BridgeConfig:
         reconnect_min_seconds=float(mqtt_raw.get("reconnect_min_seconds", 1)),
         reconnect_max_seconds=float(mqtt_raw.get("reconnect_max_seconds", 30)),
     )
-    subs=[]
+    subs = []
     for i, item in enumerate(raw.get("subscriptions", [])):
         if not isinstance(item, dict) or not item.get("topic"):
             raise ConfigError(f"subscriptions[{i}] is invalid")
-        qos=int(item.get("qos", 0))
-        if qos not in (0,1,2):
+        qos = int(item.get("qos", 0))
+        if qos not in (0, 1, 2):
             raise ConfigError(f"subscriptions[{i}].qos must be 0, 1 or 2")
         subs.append(SubscriptionConfig(str(item["topic"]), qos))
-    plugins=raw.get("plugins", [])
+    plugins = raw.get("plugins", [])
     if not isinstance(plugins, list) or not all(isinstance(x, dict) for x in plugins):
         raise ConfigError("plugins must be a list of objects")
     return BridgeConfig(app, mqtt, tuple(subs), tuple(plugins))

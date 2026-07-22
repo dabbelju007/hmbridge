@@ -39,5 +39,6 @@ def main() -> None:
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     raise SystemExit(asyncio.run(async_main()))
 
+
 if __name__ == "__main__":
     main()

@@ -8,8 +8,7 @@ from hmbridge.config import ConfigError, load_config
 def test_minimal(tmp_path: Path) -> None:
     path = tmp_path / "config.yaml"
     path.write_text(
-        "mqtt:\n"
-        "  host: mqtt.local\n",
+        "mqtt:\n  host: mqtt.local\n",
         encoding="utf-8",
     )
 
@@ -27,9 +26,7 @@ def test_env(
 
     path = tmp_path / "config.yaml"
     path.write_text(
-        "mqtt:\n"
-        "  host: mqtt.local\n"
-        '  password: "${MQPASS}"\n',
+        'mqtt:\n  host: mqtt.local\n  password: "${MQPASS}"\n',
         encoding="utf-8",
     )
 
@@ -39,11 +36,7 @@ def test_env(
 def test_invalid_qos(tmp_path: Path) -> None:
     path = tmp_path / "config.yaml"
     path.write_text(
-        "mqtt:\n"
-        "  host: mqtt.local\n"
-        "subscriptions:\n"
-        "  - topic: test/#\n"
-        "    qos: 9\n",
+        "mqtt:\n  host: mqtt.local\nsubscriptions:\n  - topic: test/#\n    qos: 9\n",
         encoding="utf-8",
     )
 
